@@ -38,6 +38,13 @@ brevo:
   api-key: ${BREVO_API_KEY:}
   newsletter-list-id: ${BREVO_NEWSLETTER_LIST_ID:0}
 
+feedback:
+  rate-limit:
+    # Per client address (hashed, in memory only) and across everyone, per window.
+    per-client: ${FEEDBACK_RATE_LIMIT_PER_CLIENT:10}
+    global: ${FEEDBACK_RATE_LIMIT_GLOBAL:200}
+    window: ${FEEDBACK_RATE_LIMIT_WINDOW:PT10M}
+
 stripe:
   secret-key: ${STRIPE_SECRET_KEY:}
   webhook-secret: ${STRIPE_WEBHOOK_SECRET:}

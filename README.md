@@ -1,8 +1,8 @@
 # UBC Men's Mental Health Club Site Back-End
 
-Single Spring Boot 3.5 process on port **8080**. Domain code lives in packages (`identity`, `auth`, `user`, `membership`, `newsletter`) so a service can be split out later without changing public HTTP paths.
+Single Spring Boot 3.5 process on port **8080**. Domain code lives in packages (`identity`, `auth`, `user`, `membership`, `newsletter`, `feedback`) so a service can be split out later without changing public HTTP paths.
 
-The Next.js frontend still calls `NEXT_PUBLIC_BASE_URL_API` (default `http://localhost:8080`). Path prefixes are unchanged: `/api/auth`, `/api/user`, `/api/membership`, `/api/newsletter`, `/api/blog`, `/api/admin`, `/api/stripe/webhook`, `/login`, `/oauth2`.
+The Next.js frontend still calls `NEXT_PUBLIC_BASE_URL_API` (default `http://localhost:8080`). Path prefixes are unchanged: `/api/auth`, `/api/user`, `/api/membership`, `/api/newsletter`, `/api/feedback`, `/api/blog`, `/api/admin`, `/api/stripe/webhook`, `/login`, `/oauth2`.
 
 ## Run locally
 
@@ -33,6 +33,9 @@ mvn test
 | `newsletterSubscribePersistsEvenIfBrevoIsUnreachable` | `/api/newsletter/add-email` writes `newsletter_subscriber` when Brevo is down. |
 | `cashMembershipRegisterAndPublicCheck` | `/api/membership/register` with `CASH` (no Stripe) and public `/check`. |
 | `userInfoWithoutTokenIsUnauthorized` / `membershipStatusRequiresAuth` / `adminRoutesRequireAdminRole` | Protected routes return 401 without a JWT. |
+| `FeedbackApiTests` | Anonymous `POST /api/feedback` (validation, honeypot, per-client rate limit, signed-in users stay anonymous) and admin `GET`/`PATCH /api/admin/feedback` (401/403, newest first, filters, status changes). |
+| `FeedbackRateLimiterTest` | In-memory limiter: per-client and global limits, window reset. |
+| `FeedbackEntityPrivacyTest` | `feedback` has content columns only (no user id, email, IP, user agent). |
 
 GitHub Actions runs `mvn -B test` on every push (`.github/workflows/test.yml`).
 

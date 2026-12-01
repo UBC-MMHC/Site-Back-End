@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Admin API
-  description: Admin operations. Routes split between User Service and Membership Service.
+  description: Admin operations (role assignment, membership approval, feedback triage). All require ROLE_ADMIN.
   version: 1.0.0
 
 servers:
@@ -121,6 +121,83 @@ paths:
         '401':
           description: Unauthorized
 
+  # Feedback (anonymous feedback triage)
+  /feedback:
+    get:
+      summary: List anonymous feedback, newest first
+      operationId: listFeedback
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema: { type: string, enum: [event, general] }
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [NEW, REVIEWED, ARCHIVED] }
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page number
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: size
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: One page of feedback
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackPage'
+        '400':
+          description: Invalid type or status filter
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin
+
+  /feedback/{id}:
+    patch:
+      summary: Set a feedback entry's triage status
+      operationId: updateFeedbackStatus
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [NEW, REVIEWED, ARCHIVED]
+      responses:
+        '200':
+          description: Updated feedback entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+        '400':
+          description: Invalid status or id
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin
+        '404':
+          description: Feedback not found
+
 components:
   securitySchemes:
     bearerAuth:
@@ -138,3 +215,27 @@ components:
         studentId: { type: string }
         instagram: { type: string }
         paymentStatus: { type: string }
+    Feedback:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [event, general] }
+        eventName: { type: string, nullable: true }
+        rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
+        message: { type: string }
+        status: { type: string, enum: [NEW, REVIEWED, ARCHIVED] }
+        createdAt:
+          type: string
+          format: date-time
+          description: Rounded down to the hour.
+    FeedbackPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Feedback'
+        page: { type: integer, description: Zero-based }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
