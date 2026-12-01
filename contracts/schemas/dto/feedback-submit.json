@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ubcmmhc.com/schemas/dto/feedback-submit.json",
+  "title": "SubmitFeedbackRequest",
+  "type": "object",
+  "required": ["type", "message"],
+  "properties": {
+    "type": { "type": "string", "enum": ["event", "general"] },
+    "eventName": { "type": ["string", "null"], "maxLength": 200 },
+    "rating": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+    "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+    "website": { "type": "string", "description": "Honeypot. Must be empty." }
+  }
+}

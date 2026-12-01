@@ -1,4 +1,4 @@
-# Local Postgres via docker compose. Flyway runs V1–V5.
+# Local Postgres via docker compose. Flyway runs V1–V6.
 spring:
   datasource:
     url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:site_db}?sslmode=${SSL_MODE:disable}

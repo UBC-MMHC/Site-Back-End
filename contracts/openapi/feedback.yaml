@@ -1,0 +1,79 @@
+openapi: 3.0.3
+info:
+  title: Feedback API
+  description: |
+    Anonymous feedback about events and the club in general. No sign-in.
+    Only the content and an hour-rounded timestamp are stored: no user id, email, IP address,
+    user agent or cookies, even when the request carries a session cookie.
+  version: 1.0.0
+
+servers:
+  - url: /api/feedback
+    description: Feedback API base path
+
+paths:
+  /:
+    post:
+      summary: Submit anonymous feedback
+      operationId: submitFeedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitFeedbackRequest'
+      responses:
+        '201':
+          description: |
+            Feedback received. Also returned, with nothing stored, when the `website`
+            honeypot is filled.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string, example: Thanks for your feedback }
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many submissions from this client (or overall) in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    SubmitFeedbackRequest:
+      type: object
+      required: [type, message]
+      properties:
+        type:
+          type: string
+          enum: [event, general]
+        eventName:
+          type: string
+          maxLength: 200
+          nullable: true
+          description: Ignored when type is general.
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        message:
+          type: string
+          minLength: 10
+          maxLength: 2000
+          description: Trimmed before length checks.
+        website:
+          type: string
+          description: Honeypot. Leave empty. If filled, the API answers 201 and stores nothing.
+    Error:
+      type: object
+      properties:
+        error: { type: string }

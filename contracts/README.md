@@ -11,6 +11,7 @@ contracts/
 │   ├── user.yaml
 │   ├── membership.yaml
 │   ├── newsletter.yaml
+│   ├── feedback.yaml
 │   ├── stripe-webhook.yaml
 │   └── admin.yaml
 ├── schemas/           # Shared DTOs and event schemas
