@@ -1,4 +1,4 @@
--- Anonymous feedback (website, events and general suggestions).
+-- Anonymous feedback (events and general suggestions).
 -- Privacy: no user_id, email, IP address, user agent or cookie columns, by design.
 -- created_at is rounded down to the hour by the application.
 
