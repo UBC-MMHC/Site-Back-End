@@ -95,6 +95,22 @@ class FeedbackApiTests {
     }
 
     @Test
+    void anonymousWebsiteFeedbackIsStoredWithoutSignIn() throws Exception {
+        String message = "The resources link is broken " + UUID.randomUUID();
+        mockMvc.perform(post("/api/feedback").with(freshClient())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("website", "Should be ignored", 4, message, null)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.message").value("Thanks for your feedback"));
+
+        Feedback saved = findByMessage(message);
+        assertThat(saved).isNotNull();
+        assertThat(saved.getType()).isEqualTo(FeedbackType.WEBSITE);
+        assertThat(saved.getEventName()).isNull();
+        assertThat(saved.getRating()).isEqualTo(4);
+    }
+
+    @Test
     void signedInUsersStayAnonymous() throws Exception {
         String email = "feedback-" + System.nanoTime() + "@mmhc.test";
         String credentials = """
@@ -233,6 +249,10 @@ class FeedbackApiTests {
                 .type(FeedbackType.GENERAL)
                 .message("General suggestion " + UUID.randomUUID())
                 .status(FeedbackStatus.NEW).createdAt(now).build());
+        Feedback website = feedbackRepository.save(Feedback.builder()
+                .type(FeedbackType.WEBSITE)
+                .message("Website suggestion " + UUID.randomUUID())
+                .status(FeedbackStatus.NEW).createdAt(now.minus(1, ChronoUnit.DAYS)).build());
 
         mockMvc.perform(get("/api/admin/feedback").param("size", "100"))
                 .andExpect(status().isOk())
@@ -247,6 +267,13 @@ class FeedbackApiTests {
         mockMvc.perform(get("/api/admin/feedback").param("type", "event").param("size", "100"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[*].id", hasItem(older.getId().toString())))
+                .andExpect(jsonPath("$.items[*].id", not(hasItem(general.getId().toString()))))
+                .andExpect(jsonPath("$.items[*].id", not(hasItem(website.getId().toString()))));
+
+        mockMvc.perform(get("/api/admin/feedback").param("type", "website").param("size", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].id", hasItem(website.getId().toString())))
+                .andExpect(jsonPath("$.items[*].id", not(hasItem(older.getId().toString()))))
                 .andExpect(jsonPath("$.items[*].id", not(hasItem(general.getId().toString()))));
 
         mockMvc.perform(patch("/api/admin/feedback/" + older.getId())
@@ -274,7 +301,7 @@ class FeedbackApiTests {
     void adminGetsClearErrorsForBadInput() throws Exception {
         mockMvc.perform(get("/api/admin/feedback").param("type", "complaint"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Invalid type. Must be event or general"));
+                .andExpect(jsonPath("$.error").value("Invalid type. Must be website, event or general"));
         mockMvc.perform(get("/api/admin/feedback").param("status", "DONE"))
                 .andExpect(status().isBadRequest());
         mockMvc.perform(patch("/api/admin/feedback/" + UUID.randomUUID())

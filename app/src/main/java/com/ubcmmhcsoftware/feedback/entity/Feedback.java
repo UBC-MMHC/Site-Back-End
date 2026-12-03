@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Anonymous feedback about an event or the club in general.
+ * Anonymous feedback about the website, an event or the club in general.
  * <p>
  * Privacy: this entity deliberately has no user id, email, IP address, user agent or cookie
  * columns. {@code FeedbackEntityPrivacyTest} fails if one is added. {@code createdAt} is rounded

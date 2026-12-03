@@ -132,7 +132,7 @@ paths:
         - name: type
           in: query
           required: false
-          schema: { type: string, enum: [event, general] }
+          schema: { type: string, enum: [website, event, general] }
         - name: status
           in: query
           required: false
@@ -219,7 +219,7 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
-        type: { type: string, enum: [event, general] }
+        type: { type: string, enum: [website, event, general] }
         eventName: { type: string, nullable: true }
         rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
         message: { type: string }

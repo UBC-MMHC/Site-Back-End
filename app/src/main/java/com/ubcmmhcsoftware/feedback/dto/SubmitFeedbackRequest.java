@@ -21,7 +21,7 @@ public class SubmitFeedbackRequest {
     public static final int MESSAGE_MAX = 2000;
     public static final int EVENT_NAME_MAX = 200;
 
-    @NotNull(message = "Choose what your feedback is about (event or general)")
+    @NotNull(message = "Choose what your feedback is about (website, event or general)")
     private FeedbackType type;
 
     @Size(max = EVENT_NAME_MAX, message = "Event name must be at most 200 characters")

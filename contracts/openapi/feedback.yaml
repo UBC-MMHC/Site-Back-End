@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Feedback API
   description: |
-    Anonymous feedback about events and the club in general. No sign-in.
+    Anonymous feedback about the website, events and the club in general. No sign-in.
     Only the content and an hour-rounded timestamp are stored: no user id, email, IP address,
     user agent or cookies, even when the request carries a session cookie.
   version: 1.0.0
@@ -54,12 +54,12 @@ components:
       properties:
         type:
           type: string
-          enum: [event, general]
+          enum: [website, event, general]
         eventName:
           type: string
           maxLength: 200
           nullable: true
-          description: Ignored when type is general.
+          description: Ignored when type is website or general.
         rating:
           type: integer
           minimum: 1

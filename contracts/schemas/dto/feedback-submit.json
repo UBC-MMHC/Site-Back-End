@@ -5,7 +5,7 @@
   "type": "object",
   "required": ["type", "message"],
   "properties": {
-    "type": { "type": "string", "enum": ["event", "general"] },
+    "type": { "type": "string", "enum": ["website", "event", "general"] },
     "eventName": { "type": ["string", "null"], "maxLength": 200 },
     "rating": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
     "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
