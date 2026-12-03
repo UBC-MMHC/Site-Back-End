@@ -57,7 +57,7 @@ public class AdminFeedbackController {
         try {
             return FeedbackType.fromJson(type);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid type. Must be event or general");
+            throw new IllegalArgumentException("Invalid type. Must be website, event or general");
         }
     }
 

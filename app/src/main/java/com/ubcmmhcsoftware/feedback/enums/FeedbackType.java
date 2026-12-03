@@ -6,9 +6,11 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Locale;
 
 /**
- * What a piece of feedback is about. Serialized as lowercase ("event" / "general") in JSON.
+ * What a piece of feedback is about. Serialized as lowercase ("website" / "event" / "general")
+ * in JSON.
  */
 public enum FeedbackType {
+    WEBSITE,
     EVENT,
     GENERAL;
 
